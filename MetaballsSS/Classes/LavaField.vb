@@ -1,7 +1,7 @@
 '--------------------------------------------------------------------------------------------------
 ' MetaballsSS: LavaField.vb
 '   © 2026 Remus Rigo
-'       v1.0.20261109
+'       v1.0.20261127
 '--------------------------------------------------------------------------------------------------
 
 Imports System.Drawing.Drawing2D
@@ -24,6 +24,7 @@ Imports System.Runtime.InteropServices
 ''' inline with the code they explain.
 ''' </summary>
 Public Class LavaField
+   Implements IDisposable
 
    ' How many real screen pixels each low-res grid cell stands for. We never
    ' compute the metaball field at full screen resolution - that would mean
@@ -36,8 +37,13 @@ Public Class LavaField
    Private Const CellSize As Integer = 6
 
    Private ReadOnly _blobs As Blob()
-   Private ReadOnly _palette As Color()
-   Private ReadOnly _rand As New Random()
+   Private _palette As Color()
+
+   ' Shared: ONE random generator for every LavaField (one per monitor, plus the Settings preview).
+   ' On .NET Framework, New Random() is seeded from the clock, so fields created in the same few
+   ' milliseconds (one per monitor at startup) would get identical blobs and every monitor would
+   ' show the same picture.
+   Private Shared ReadOnly _rand As New Random()
 
    Private _gridWidth As Integer
    Private _gridHeight As Integer
@@ -45,9 +51,19 @@ Public Class LavaField
    Private _screenHeight As Integer
    Private _fieldValues As Single()
    Private _lowResBitmap As Bitmap
-   Private ReadOnly _speedMultiplier As Double
-   Private ReadOnly _radiusMultiplier As Double
-   Private ReadOnly _glowIntensity As Double
+
+   ' Pixel bytes for the low-res bitmap, reused every frame. Allocating it per frame (230 KB at
+   ' 1080p, 920 KB at 4K, 30 times a second) puts it on the .NET "large object heap", which is only
+   ' cleaned by the slowest kind of garbage collection and can cause small stutters.
+   Private _pixelBytes As Byte()
+
+   ' Used when stretching the bitmap: TileFlipXY makes the stretch "see" mirrored pixels beyond the
+   ' edges instead of transparent ones, so there is no faint dark line along the screen edges.
+   Private ReadOnly _imageAttributes As New ImageAttributes()
+
+   Private _speedMultiplier As Double
+   Private _radiusMultiplier As Double
+   Private _glowIntensity As Double
 
    '-----------------------------------------------------------------------------------------------
    ' Constructor: Creates a LavaField with the given screen size, blob count, and palette.
@@ -61,9 +77,42 @@ Public Class LavaField
       _glowIntensity = glowIntensity
       Dim count = Math.Max(2, Math.Min(3, blobCount))
       _blobs = New Blob(count - 1) {}
+      _imageAttributes.SetWrapMode(WrapMode.TileFlipXY)
 
       Resize(screenWidth, screenHeight)
       InitBlobs(count)
+   End Sub
+
+   ''' <summary>Number of blobs in this field.</summary>
+   Public ReadOnly Property BlobCount As Integer
+      Get
+         Return _blobs.Length
+      End Get
+   End Property
+
+   '-----------------------------------------------------------------------------------------------
+   ' ApplySettings: changes palette, speed, size and glow of the EXISTING blobs, keeping their positions.
+   ' Used by the Settings preview, so moving a slider changes the picture smoothly instead of restarting it.
+   Public Sub ApplySettings(palette As Color(), speedMultiplier As Double, radiusMultiplier As Double, glowIntensity As Double)
+      _palette = palette
+      _glowIntensity = glowIntensity
+
+      ' Blob radii and speeds already include the old multipliers: scale them by new / old
+      Dim radiusFactor = radiusMultiplier / _radiusMultiplier
+      Dim speedFactor = speedMultiplier / _speedMultiplier
+      For Each b In _blobs
+         b.Rescale(radiusFactor, speedFactor)
+      Next
+      _radiusMultiplier = radiusMultiplier
+      _speedMultiplier = speedMultiplier
+   End Sub
+
+   '-----------------------------------------------------------------------------------------------
+   ' Dispose: frees the bitmap and image attributes (Windows drawing resources) right away.
+   Public Sub Dispose() Implements IDisposable.Dispose
+      _lowResBitmap?.Dispose()
+      _lowResBitmap = Nothing
+      _imageAttributes.Dispose()
    End Sub
 
    '-----------------------------------------------------------------------------------------------
@@ -90,6 +139,7 @@ Public Class LavaField
          _lowResBitmap.Dispose()
       End If
       _lowResBitmap = New Bitmap(_gridWidth, _gridHeight, PixelFormat.Format32bppArgb)
+      _pixelBytes = Nothing   ' new size: PaintLowResBitmap allocates a matching buffer once
 
       If _blobs IsNot Nothing Then
          For Each b In _blobs
@@ -130,7 +180,8 @@ Public Class LavaField
       g.InterpolationMode = InterpolationMode.HighQualityBicubic
       g.PixelOffsetMode = PixelOffsetMode.Half
       g.SmoothingMode = SmoothingMode.None
-      g.DrawImage(_lowResBitmap, New Rectangle(0, 0, targetSize.Width, targetSize.Height))
+      g.DrawImage(_lowResBitmap, New Rectangle(0, 0, targetSize.Width, targetSize.Height),
+                  0, 0, _gridWidth, _gridHeight, GraphicsUnit.Pixel, _imageAttributes)
    End Sub
 
    ''' <summary>
@@ -207,7 +258,11 @@ Public Class LavaField
          ' performance reasons, so the safe/correct way to walk the buffer
          ' is always via bmpData.Stride, never a hand-computed width * 4.
          Dim stride = bmpData.Stride
-         Dim bytes(stride * _gridHeight - 1) As Byte
+         ' Allocated once per size (see _pixelBytes), then reused: every byte is overwritten below
+         If _pixelBytes Is Nothing OrElse _pixelBytes.Length <> stride * _gridHeight Then
+            _pixelBytes = New Byte(stride * _gridHeight - 1) {}
+         End If
+         Dim bytes = _pixelBytes
          Dim paletteMax As Integer = _palette.Length - 1
 
          For gy As Integer = 0 To _gridHeight - 1

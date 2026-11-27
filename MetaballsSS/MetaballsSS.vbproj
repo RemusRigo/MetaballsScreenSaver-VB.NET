@@ -11,6 +11,7 @@
    <RootNamespace>MetaballsSS</RootNamespace>
    <StartupObject>Sub Main</StartupObject>
    <TargetFrameworks>net48;net8.0-windows;net10.0-windows</TargetFrameworks>
+   <TargetFrameworks Condition="'$(BuildingInsideVisualStudio)' == 'true'">net10.0-windows</TargetFrameworks>
    <UseWindowsForms>true</UseWindowsForms>
    <ApplicationIcon>Res\Metaballs.ico</ApplicationIcon>
 </PropertyGroup>

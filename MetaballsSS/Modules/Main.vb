@@ -1,7 +1,7 @@
 '--------------------------------------------------------------------------------------------------
 ' MetaballsSS: Main.vb: Main()
-'   © 2026 Remus Rigo
-'       v1.0.20261109
+'   Â© 2026 Remus Rigo
+'       v1.0.20261127
 '--------------------------------------------------------------------------------------------------
 
 ''' <summary>
@@ -73,6 +73,13 @@ Module Main
    '-----------------------------------------------------------------------------------------------
    ' RunPreview: Creates a frmSS for the given preview window handle and runs the application message loop.
    Private Sub RunPreview(previewHandle As IntPtr)
+      ' The preview window is a child of the Screen Saver Settings dialog (another process), which may use a
+      ' different DPI awareness: allow mixed DPI hosting BEFORE creating the window, or SetParent can fail.
+      Try
+         API.SetThreadDpiHostingBehavior(API.DPI_HOSTING_BEHAVIOR_MIXED)
+      Catch ex As EntryPointNotFoundException
+         ' older than Windows 10 1803: nothing to do
+      End Try
       Application.Run(New frmSS(previewHandle))
    End Sub
 

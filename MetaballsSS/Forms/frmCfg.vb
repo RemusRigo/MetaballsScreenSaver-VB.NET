@@ -1,14 +1,14 @@
 '--------------------------------------------------------------------------------------------------
 ' MetaballsSS: frmCfg.vb
 '   © 2026 Remus Rigo
-'       v1.0.20261109
+'       v1.0.20261127
 '--------------------------------------------------------------------------------------------------
 
 Imports MetaballsSS.API
 
 Public Class frmCfg
 
-   Private Const SYSMENU_ABOUT_ID As UInteger = 1000
+   Private Const SYSMENU_ABOUT_ID As UInteger = &H3F0   ' low 4 bits must be 0 (Windows uses them internally)
    Private _previewField As LavaField
    Private ReadOnly _previewTimer As New Timer() 'Ready-only to avoid accidental reassignment; we want to keep the same timer instance for the lifetime of the dialog.
    Private ReadOnly Property SpeedMultiplier As Double
@@ -44,7 +44,8 @@ Public Class frmCfg
    Protected Overrides Sub WndProc(ByRef m As Message)
       MyBase.WndProc(m)
       If m.Msg = WM_SYSCOMMAND Then
-         If CUInt(m.WParam) = SYSMENU_ABOUT_ID Then
+         ' mask off the low 4 bits of wParam before comparing (see WM_SYSCOMMAND docs)
+         If (m.WParam.ToInt64() And &HFFF0L) = SYSMENU_ABOUT_ID Then
             Using frm As New frmAbout()
                frm.ShowDialog(Me) ' Passing Me makes frmCfg the dialog's owner, so the About box centers on it and stays on top of it
             End Using
@@ -57,8 +58,9 @@ Public Class frmCfg
    Public Sub New()
       InitializeComponent()
 
-      'Me.AcceptButton = btnOk
-      'Me.CancelButton = btnCancel
+      ' Enter = OK, Esc = Cancel (they "click" the buttons, whose Click handlers close the dialog)
+      Me.AcceptButton = btnOk
+      Me.CancelButton = btnCancel
 
       cbBlobs.Items.AddRange({"2", "3"})
 
@@ -85,12 +87,21 @@ Public Class frmCfg
 
 
    '-----------------------------------------------------------------------------------------------
-   ' RebuildPreview: Rebuilds the preview field based on the current settings.
-   Private Sub RebuildPreview()
+   ' UpdatePreview: shows the current settings in the preview.
+   ' Palette, speed, size and glow are applied to the existing blobs, so they keep moving where they are;
+   ' only a different number of blobs (or no preview yet) starts a new preview.
+   Private Sub UpdatePreview()
       Dim kind = If(rBtnRed.Checked, ColorPalette.PaletteKind.Red, ColorPalette.PaletteKind.Blue)
       Dim palette = ColorPalette.BuildPalette(kind)
       Dim count = If(cbBlobs.SelectedItem IsNot Nothing, Integer.Parse(CStr(cbBlobs.SelectedItem)), 3)
-      _previewField = New LavaField(pnlPreview.Width, pnlPreview.Height, count, palette, SpeedMultiplier, RadiusMultiplier, GlowIntensity)
+
+      If _previewField IsNot Nothing AndAlso _previewField.BlobCount = count Then
+         _previewField.ApplySettings(palette, SpeedMultiplier, RadiusMultiplier, GlowIntensity)
+      Else
+         _previewField?.Dispose()
+         _previewField = New LavaField(pnlPreview.Width, pnlPreview.Height, count, palette, SpeedMultiplier, RadiusMultiplier, GlowIntensity)
+      End If
+      pnlPreview.Invalidate()
    End Sub
 
    '-----------------------------------------------------------------------------------------------
@@ -127,7 +138,7 @@ Public Class frmCfg
    '-----------------------------------------------------------------------------------------------
    ' frmCfg: Shown
    Private Sub OnDialogShown(sender As Object, e As EventArgs) Handles Me.Shown
-      RebuildPreview()
+      UpdatePreview()
       _previewTimer.Start()
    End Sub
 
@@ -141,11 +152,19 @@ Public Class frmCfg
    End Sub
 
    '-----------------------------------------------------------------------------------------------
-   ' OnSettingChanged: Called when any of the settings controls change. Updates the slider labels and rebuilds the preview if the dialog is visible.
+   ' frmCfg: FormClosed: free the preview's bitmap and the timer.
+   Private Sub frmCfg_FormClosed(sender As Object, e As FormClosedEventArgs) Handles Me.FormClosed
+      _previewField?.Dispose()
+      _previewField = Nothing
+      _previewTimer.Dispose()
+   End Sub
+
+   '-----------------------------------------------------------------------------------------------
+   ' OnSettingChanged: Called when any of the settings controls change. Updates the slider labels and the preview if the dialog is visible.
    Private Sub frmCfg_OnSettingChanged(sender As Object, e As EventArgs) Handles rBtnBlue.CheckedChanged, rBtnRed.CheckedChanged, cbBlobs.SelectedIndexChanged, tbSpeed.ValueChanged, tbRadius.ValueChanged, tbGlowIntensity.ValueChanged
       UpdateSliderLabels()
       If Me.Visible Then
-         RebuildPreview()
+         UpdatePreview()
       End If
    End Sub
 

@@ -2,7 +2,7 @@
 ' user32.dll Functions for formanaging windows, handling input, and other core user interface tasks.
 '
 '   © 2026 Remus Rigo
-'      v1.0.20261024
+'      v1.0.20261110
 '--------------------------------------------------------------------------------------------------
 
 Imports System.Runtime.InteropServices
@@ -79,6 +79,10 @@ Namespace API
 
       <DllImport("user32.dll", SetLastError:=True, CharSet:=CharSet.Auto)>
       Public Function CloseDesktop(hDesktop As IntPtr) As Boolean
+      End Function
+
+      <DllImport("user32.dll", SetLastError:=True, CharSet:=CharSet.Auto)>
+      Public Function EnableWindow(hWnd As IntPtr, bEnable As Boolean) As Boolean
       End Function
 
       <DllImport("user32.dll", SetLastError:=True, CharSet:=CharSet.Auto)>
@@ -165,14 +169,15 @@ Namespace API
       Public Function ReleaseDC(hwnd As IntPtr, hDC As IntPtr) As Integer
       End Function
 
-      '------------------------
+      ' Def 1
       <DllImport("user32.dll", SetLastError:=True, CharSet:=CharSet.Auto)>
       Public Function SendMessage(hWnd As IntPtr, Msg As UInteger, wParam As IntPtr, lParam As IntPtr) As IntPtr
       End Function
+
+      ' Def 2
       <DllImport("user32.dll", SetLastError:=True, CharSet:=CharSet.Auto)>
       Public Function SendMessage(hWnd As IntPtr, Msg As UInteger, wParam As IntPtr, ByRef lParam As RECT) As IntPtr
       End Function
-      '------------------------
 
       <DllImport("user32.dll", SetLastError:=True, CharSet:=CharSet.Auto)>
       Public Function SetLayeredWindowAttributes(hWnd As IntPtr, crKey As UInteger, bAlpha As Byte, dwFlags As UInteger) As Boolean
@@ -184,6 +189,12 @@ Namespace API
 
       <DllImport("user32.dll", SetLastError:=True, CharSet:=CharSet.Auto)>
       Public Function SetProcessDPIAware() As Boolean
+      End Function
+
+      ' Windows 10 1803+: allows child windows whose parent has a different DPI awareness (e.g. another process)
+      Public Const DPI_HOSTING_BEHAVIOR_MIXED As Integer = 1
+      <DllImport("user32.dll", SetLastError:=True)>
+      Public Function SetThreadDpiHostingBehavior(value As Integer) As Integer
       End Function
 
       <DllImport("user32.dll", SetLastError:=True, CharSet:=CharSet.Auto)>

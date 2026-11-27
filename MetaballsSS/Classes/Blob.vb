@@ -1,7 +1,7 @@
 '--------------------------------------------------------------------------------------------------
 ' MetaballsSS: Blob.vb
 '   © 2026 Remus Rigo
-'       v1.0.20261109
+'       v1.0.20261127
 '--------------------------------------------------------------------------------------------------
 
 ''' <summary>
@@ -19,7 +19,12 @@ Public Class Blob
 
     Public Property X As Double
     Public Property Y As Double
+    Private _radius As Double
     Public ReadOnly Property Radius As Double
+       Get
+          Return _radius
+       End Get
+    End Property
 
     Private _vx As Double
     Private _vy As Double
@@ -34,7 +39,7 @@ Public Class Blob
    Public Sub New(x As Double, y As Double, blobRadius As Double, screenWidth As Integer, screenHeight As Integer, rand As Random, speedMultiplier As Double)
       Me.X = x
       Me.Y = y
-      Radius = blobRadius
+      _radius = blobRadius
       _screenWidth = screenWidth
       _screenHeight = screenHeight
       _rand = rand
@@ -53,6 +58,15 @@ Public Class Blob
         _screenWidth = screenWidth
         _screenHeight = screenHeight
     End Sub
+
+   '-----------------------------------------------------------------------------------------------
+   ' Rescale: multiplies the radius and the speed (the direction stays the same).
+   ' Used when a setting changes in the Settings preview, so the blob keeps its place and heading.
+   Public Sub Rescale(radiusFactor As Double, speedFactor As Double)
+      _radius *= radiusFactor
+      _vx *= speedFactor
+      _vy *= speedFactor
+   End Sub
 
    ''' <summary>
    ''' Advances the blob's position by one frame. dt ("delta time", in

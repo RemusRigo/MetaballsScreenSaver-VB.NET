@@ -1,7 +1,7 @@
 ﻿'--------------------------------------------------------------------------------------------------
 ' MetaballsSS: frmSS.vb
 '   © 2026 Remus Rigo
-'       v1.0.20261109
+'       v1.0.20261127
 '--------------------------------------------------------------------------------------------------
 
 Imports System.Runtime.InteropServices
@@ -24,6 +24,7 @@ Partial Public Class frmSS
    Private _lastMousePos As Point
    Private _mouseInitialized As Boolean
    Private Const MouseMoveThreshold As Integer = 8
+   Private _screenBounds As Rectangle     ' screensaver mode: the monitor this form must cover exactly
 
    Private Const GWL_STYLE As Integer = -16
    Private Const WS_CHILD As Integer = &H40000000
@@ -62,7 +63,8 @@ Partial Public Class frmSS
       InitializeFormBase()
 
       Me.FormBorderStyle = FormBorderStyle.None
-      Me.Bounds = scr.Bounds
+      _screenBounds = scr.Bounds
+      Me.Bounds = _screenBounds
       Me.TopMost = True
       Me.KeyPreview = True
 
@@ -154,6 +156,16 @@ Partial Public Class frmSS
       End If
    End Sub
 
+   '-----------------------------------------------------------------------------------------------
+   ' OnDpiChanged: one form per monitor. With mixed scaling (e.g. 100% + 150%) Windows would resize/move
+   ' the window when it lands on the other monitor and leave a gap. Cancel that and keep covering exactly
+   ' this form's monitor. (The preview is sized by its parent window, so it is left alone.)
+   Protected Overrides Sub OnDpiChanged(e As DpiChangedEventArgs)
+      If Not _isPreview Then e.Cancel = True
+      MyBase.OnDpiChanged(e)
+      If Not _isPreview Then Me.Bounds = _screenBounds
+   End Sub
+
    Private Sub OnAnyKey(sender As Object, e As KeyEventArgs)
       RequestExit()
    End Sub
@@ -184,6 +196,9 @@ Partial Public Class frmSS
 
    Protected Overrides Sub OnFormClosed(e As FormClosedEventArgs)
       _timer.Stop()
+      _timer.Dispose()
+      _field?.Dispose()
+      _field = Nothing
       If Not _isPreview Then Cursor.Show()
       MyBase.OnFormClosed(e)
    End Sub

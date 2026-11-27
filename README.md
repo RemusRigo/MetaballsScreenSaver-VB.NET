@@ -30,18 +30,23 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## ⚙️ Statistics
 
-![VB.NET](https://img.shields.io/badge/Language-VB.NET-blue)
-![RUNTIME](https://img.shields.io/badge/Runtime-.NET%208.0-lightblue)
-![RUNTIME](https://img.shields.io/badge/Runtime-.NET%2010.0-lightblue)
-![VS](https://img.shields.io/badge/IDE-Visual%20Studio-purple)
+![Lang](https://img.shields.io/badge/Language-VB.NET-blue)
+<br>
+![Runtime](https://img.shields.io/badge/Runtime-.NET%208.0-lightblue)
+![Runtime](https://img.shields.io/badge/Runtime-.NET%2010.0-lightblue)
+<br>
+![IDE](https://img.shields.io/badge/IDE-Visual%20Studio-purple)
 <br>
 ![status](https://img.shields.io/badge/status-completed-brightgreen)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/RemusRigo/MetaballsScreenSaver-VB.NET/total)
+<br>
+![Downloads](https://img.shields.io/github/downloads/RemusRigo/MetaballsScreenSaver-VB.NET/total)
 
 
 
 ## 🗺️ Roadmap
 
+* 2026-11-27: Fix: Memory allocation now: calculated on every frame (Dim bytes(stride * _gridHeight - 1) As Byte) Fix: allocate the buffer once in Resize and reuse it
+* 2026-11-27: Fix: IDE error for multiple frameworks
 * 2026-11-09: Add: About form
 * 2026-11-08: Fix: Settings form OK/Cancel buttons now close the dialog; settings are saved on OK only, Cancel discards changes
 * 2026-11-08: Upd: Changed logic in Settings form (frmCfg)

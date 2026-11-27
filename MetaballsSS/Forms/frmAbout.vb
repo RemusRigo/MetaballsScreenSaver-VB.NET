@@ -5,15 +5,21 @@
 '--------------------------------------------------------------------------------------------------
 Public Class frmAbout
 
+   '-----------------------------------------------------------------------------------------------
+   ' LoadImage: Load an image from the assembly resources. Return Nothing if the resource is missing.
+   ' The Bitmap copy no longer needs the stream, so both the stream and the decoded image are disposed.
    Private Shared Function LoadImage(name As String) As Image
       Using res = GetType(frmAbout).Assembly.GetManifestResourceStream(name)
-         Return New Bitmap(Image.FromStream(res))
+         If res Is Nothing Then Return Nothing
+         Using img = Image.FromStream(res)
+            Return New Bitmap(img)
+         End Using
       End Using
    End Function
 
    Private Sub frmAbout_Load(sender As Object, e As EventArgs) Handles MyBase.Load
       lblTitle.Text = AppData.appName
-      lblVer.Text = AppData.appVersion
+      lblVer.Text = AppData.appVersion & "." & AppData.appBuild
       lnkLblGitHub.Text = AppData.appLink
       lnkLblGitHub.Links.Add(0, lnkLblGitHub.Text.Length, "https://github.com/RemusRigo/")
 
