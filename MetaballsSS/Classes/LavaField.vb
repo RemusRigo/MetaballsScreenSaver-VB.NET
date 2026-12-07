@@ -166,6 +166,7 @@ Public Class LavaField
    ' Render: Draws the current frame into the given Graphics surface, scaling to the target size.
    Public Sub Render(g As Graphics, targetSize As Size)
       If targetSize.Width <= 0 OrElse targetSize.Height <= 0 Then Return
+      If _lowResBitmap Is Nothing Then Return ' already disposed (Mirror: another monitor's window may repaint while closing)
 
       ComputeField()
       PaintLowResBitmap()

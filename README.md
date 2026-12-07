@@ -45,6 +45,7 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🗺️ Roadmap
 
+* 2026-11-28: Add: Switch between Mirror Monitor (one form per screen) and Virtual Monitor (all screens)
 * 2026-11-27: Fix: Memory allocation now: calculated on every frame (Dim bytes(stride * _gridHeight - 1) As Byte) Fix: allocate the buffer once in Resize and reuse it
 * 2026-11-27: Fix: IDE error for multiple frameworks
 * 2026-11-09: Add: About form

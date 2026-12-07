@@ -24,7 +24,15 @@ Partial Public Class frmSS
    Private _lastMousePos As Point
    Private _mouseInitialized As Boolean
    Private Const MouseMoveThreshold As Integer = 8
-   Private _screenBounds As Rectangle     ' screensaver mode: the monitor this form must cover exactly
+   Private _screenBounds As Rectangle     ' screensaver mode: the monitor (or virtual screen) this form must cover exactly
+   Private _ownsField As Boolean = True   ' False = Mirror copy: draws another form's field, never moves or frees it
+
+   ''' <summary>The field this form draws (passed to the other monitors' forms in Mirror mode).</summary>
+   Public ReadOnly Property Field As LavaField
+      Get
+         Return _field
+      End Get
+   End Property
 
    Private Const GWL_STYLE As Integer = -16
    Private Const WS_CHILD As Integer = &H40000000
@@ -56,19 +64,29 @@ Partial Public Class frmSS
       _timer.Start()
    End Sub
 
-   ''' <summary>Screensaver mode: borderless, full-screen on the given monitor.</summary>
-   Public Sub New(scr As Screen)
+   ''' <summary>
+   ''' Screensaver mode: borderless window covering screenBounds (one monitor, or the whole virtual screen).
+   ''' Mirror mode: the first window creates and moves the field; the other monitors' windows get the same
+   ''' field (sharedField) and only draw it, so every monitor shows the same picture.
+   ''' </summary>
+   Public Sub New(screenBounds As Rectangle, Optional sharedField As LavaField = Nothing)
       InitializeComponent()
       _isPreview = False
       InitializeFormBase()
 
       Me.FormBorderStyle = FormBorderStyle.None
-      _screenBounds = scr.Bounds
+      _screenBounds = screenBounds
       Me.Bounds = _screenBounds
       Me.TopMost = True
       Me.KeyPreview = True
 
-      SetupField(scr.Bounds.Width, scr.Bounds.Height)
+      If sharedField Is Nothing Then
+         SetupField(screenBounds.Width, screenBounds.Height)
+         _ownsField = True
+      Else
+         _field = sharedField
+         _ownsField = False
+      End If
 
       _timer.Interval = 33 ' ~30 fps
       AddHandler _timer.Tick, AddressOf OnTick
@@ -131,7 +149,7 @@ Partial Public Class frmSS
       _lastTicks = now
       dt = Math.Min(dt, 0.1) ' guard against a huge jump after a stall
 
-      _field.Update(dt)
+      If _ownsField Then _field.Update(dt) ' Mirror copies only redraw: the owner moves the blobs once per frame
       Me.Invalidate() ' marks the whole client area "dirty" -> Windows queues a WM_PAINT -> OnPaint runs
    End Sub
 
@@ -151,7 +169,7 @@ Partial Public Class frmSS
 
    Protected Overrides Sub OnResize(e As EventArgs)
       MyBase.OnResize(e)
-      If Not _isPreview AndAlso _field IsNot Nothing AndAlso Me.ClientSize.Width > 0 AndAlso Me.ClientSize.Height > 0 Then
+      If Not _isPreview AndAlso _ownsField AndAlso _field IsNot Nothing AndAlso Me.ClientSize.Width > 0 AndAlso Me.ClientSize.Height > 0 Then
          _field.Resize(Me.ClientSize.Width, Me.ClientSize.Height)
       End If
    End Sub
@@ -197,7 +215,7 @@ Partial Public Class frmSS
    Protected Overrides Sub OnFormClosed(e As FormClosedEventArgs)
       _timer.Stop()
       _timer.Dispose()
-      _field?.Dispose()
+      If _ownsField Then _field?.Dispose() ' a Mirror copy leaves the shared field to its owner
       _field = Nothing
       If Not _isPreview Then Cursor.Show()
       MyBase.OnFormClosed(e)

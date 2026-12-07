@@ -54,15 +54,31 @@ Module Main
    End Function
 
    '-----------------------------------------------------------------------------------------------
-   ' RunScreensaver: Creates a frmSS for each monitor and runs the application message loop.
+   ' RunScreensaver: shows the screensaver window(s) and runs the application message loop.
+   '   Mirror:     one frmSS per monitor; the primary monitor's form owns the field, the others draw the same field.
+   '   AllScreens: one frmSS covering the virtual screen (the rectangle around all monitors).
    Private Sub RunScreensaver()
-      For Each monitor As Screen In Screen.AllScreens
-         Dim frm As New frmSS(monitor)
-         AddHandler frm.ExitRequested, Sub() Application.Exit()
-         frm.Show()
-      Next
+      AppSettings.LoadSettings()
+
+      If AppSettings.MultiMonitor = AppSettings.MonitorMode.AllScreens Then
+         ShowSaverForm(SystemInformation.VirtualScreen, Nothing)
+      Else
+         Dim primary = ShowSaverForm(Screen.PrimaryScreen.Bounds, Nothing)
+         For Each monitor As Screen In Screen.AllScreens
+            If Not monitor.Primary Then ShowSaverForm(monitor.Bounds, primary.Field)
+         Next
+      End If
       Application.Run()
    End Sub
+
+   '-----------------------------------------------------------------------------------------------
+   ' ShowSaverForm: creates and shows one full-screen frmSS; sharedField = Nothing makes it create its own field.
+   Private Function ShowSaverForm(bounds As Rectangle, sharedField As LavaField) As frmSS
+      Dim frm As New frmSS(bounds, sharedField)
+      AddHandler frm.ExitRequested, Sub() Application.Exit()
+      frm.Show()
+      Return frm
+   End Function
 
    '-----------------------------------------------------------------------------------------------
    ' ShowConfig: Creates a frmCfg and runs the application message loop.

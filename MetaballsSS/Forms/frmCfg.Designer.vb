@@ -36,9 +36,16 @@ Partial Class frmCfg
       lblGlowIntensity = New Label()
       tbGlowIntensity = New TrackBar()
       pnlPreview = New Panel()
+      lblMultiMonitor = New Label()
+      rbtnVirtual = New RadioButton()
+      rbtnMirror = New RadioButton()
+      pnlColors = New Panel()
+      pnlMultiMonitor = New Panel()
       CType(tbSpeed, ComponentModel.ISupportInitialize).BeginInit()
       CType(tbRadius, ComponentModel.ISupportInitialize).BeginInit()
       CType(tbGlowIntensity, ComponentModel.ISupportInitialize).BeginInit()
+      pnlColors.SuspendLayout()
+      pnlMultiMonitor.SuspendLayout()
       SuspendLayout()
       ' 
       ' lblColorScheme
@@ -53,7 +60,7 @@ Partial Class frmCfg
       ' rBtnBlue
       ' 
       rBtnBlue.AutoSize = True
-      rBtnBlue.Location = New Point(12, 27)
+      rBtnBlue.Location = New Point(3, 3)
       rBtnBlue.Name = "rBtnBlue"
       rBtnBlue.Size = New Size(48, 19)
       rBtnBlue.TabIndex = 1
@@ -64,7 +71,7 @@ Partial Class frmCfg
       ' rBtnRed
       ' 
       rBtnRed.AutoSize = True
-      rBtnRed.Location = New Point(12, 52)
+      rBtnRed.Location = New Point(58, 3)
       rBtnRed.Name = "rBtnRed"
       rBtnRed.Size = New Size(45, 19)
       rBtnRed.TabIndex = 2
@@ -75,7 +82,7 @@ Partial Class frmCfg
       ' lblBlobs
       ' 
       lblBlobs.AutoSize = True
-      lblBlobs.Location = New Point(142, 9)
+      lblBlobs.Location = New Point(12, 40)
       lblBlobs.Name = "lblBlobs"
       lblBlobs.Size = New Size(100, 15)
       lblBlobs.TabIndex = 3
@@ -85,7 +92,7 @@ Partial Class frmCfg
       ' 
       cbBlobs.DropDownStyle = ComboBoxStyle.DropDownList
       cbBlobs.FormattingEnabled = True
-      cbBlobs.Location = New Point(142, 26)
+      cbBlobs.Location = New Point(115, 32)
       cbBlobs.Name = "cbBlobs"
       cbBlobs.Size = New Size(121, 23)
       cbBlobs.TabIndex = 4
@@ -191,11 +198,62 @@ Partial Class frmCfg
       pnlPreview.Size = New Size(533, 175)
       pnlPreview.TabIndex = 13
       ' 
+      ' lblMultiMonitor
+      ' 
+      lblMultiMonitor.AutoSize = True
+      lblMultiMonitor.Location = New Point(12, 71)
+      lblMultiMonitor.Name = "lblMultiMonitor"
+      lblMultiMonitor.Size = New Size(91, 15)
+      lblMultiMonitor.TabIndex = 14
+      lblMultiMonitor.Text = "Multi-Monitors:"
+      ' 
+      ' rbtnVirtual
+      ' 
+      rbtnVirtual.AutoSize = True
+      rbtnVirtual.Location = New Point(100, 2)
+      rbtnVirtual.Name = "rbtnVirtual"
+      rbtnVirtual.Size = New Size(127, 19)
+      rbtnVirtual.TabIndex = 16
+      rbtnVirtual.TabStop = True
+      rbtnVirtual.Text = "Virtual (All Screens)"
+      rbtnVirtual.UseVisualStyleBackColor = True
+      ' 
+      ' rbtnMirror
+      ' 
+      rbtnMirror.AutoSize = True
+      rbtnMirror.Location = New Point(3, 3)
+      rbtnMirror.Name = "rbtnMirror"
+      rbtnMirror.Size = New Size(58, 19)
+      rbtnMirror.TabIndex = 15
+      rbtnMirror.TabStop = True
+      rbtnMirror.Text = "Mirror"
+      rbtnMirror.UseVisualStyleBackColor = True
+      ' 
+      ' pnlColors
+      ' 
+      pnlColors.Controls.Add(rBtnBlue)
+      pnlColors.Controls.Add(rBtnRed)
+      pnlColors.Location = New Point(115, 4)
+      pnlColors.Name = "pnlColors"
+      pnlColors.Size = New Size(170, 25)
+      pnlColors.TabIndex = 1
+      ' 
+      ' pnlMultiMonitor
+      ' 
+      pnlMultiMonitor.Controls.Add(rbtnMirror)
+      pnlMultiMonitor.Controls.Add(rbtnVirtual)
+      pnlMultiMonitor.Location = New Point(115, 61)
+      pnlMultiMonitor.Name = "pnlMultiMonitor"
+      pnlMultiMonitor.Size = New Size(230, 25)
+      pnlMultiMonitor.TabIndex = 15
+      ' 
       ' frmCfg
       ' 
       AcceptButton = btnOk
       CancelButton = btnCancel
       ClientSize = New Size(547, 468)
+      Controls.Add(pnlMultiMonitor)
+      Controls.Add(lblMultiMonitor)
       Controls.Add(pnlPreview)
       Controls.Add(lblGlowIntensity)
       Controls.Add(tbGlowIntensity)
@@ -207,8 +265,7 @@ Partial Class frmCfg
       Controls.Add(btnOk)
       Controls.Add(cbBlobs)
       Controls.Add(lblBlobs)
-      Controls.Add(rBtnRed)
-      Controls.Add(rBtnBlue)
+      Controls.Add(pnlColors)
       Controls.Add(lblColorScheme)
       FormBorderStyle = FormBorderStyle.FixedToolWindow
       MaximizeBox = False
@@ -219,6 +276,10 @@ Partial Class frmCfg
       CType(tbSpeed, ComponentModel.ISupportInitialize).EndInit()
       CType(tbRadius, ComponentModel.ISupportInitialize).EndInit()
       CType(tbGlowIntensity, ComponentModel.ISupportInitialize).EndInit()
+      pnlColors.ResumeLayout(False)
+      pnlColors.PerformLayout()
+      pnlMultiMonitor.ResumeLayout(False)
+      pnlMultiMonitor.PerformLayout()
       ResumeLayout(False)
       PerformLayout()
 
@@ -238,5 +299,10 @@ Partial Class frmCfg
    Friend WithEvents lblGlowIntensity As Label
    Friend WithEvents tbGlowIntensity As TrackBar
    Friend WithEvents pnlPreview As Panel
+   Friend WithEvents lblMultiMonitor As Label
+   Friend WithEvents rbtnVirtual As RadioButton
+   Friend WithEvents rbtnMirror As RadioButton
+   Friend WithEvents pnlColors As Panel
+   Friend WithEvents pnlMultiMonitor As Panel
 
 End Class

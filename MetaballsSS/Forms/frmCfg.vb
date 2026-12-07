@@ -71,6 +71,8 @@ Public Class frmCfg
       tbSpeed.Value = KeepInRange(CInt(Math.Round(AppSettings.SpeedMultiplier * 100)), tbSpeed.Minimum, tbSpeed.Maximum)
       tbRadius.Value = KeepInRange(CInt(Math.Round(AppSettings.RadiusMultiplier * 100)), tbRadius.Minimum, tbRadius.Maximum)
       tbGlowIntensity.Value = KeepInRange(CInt(Math.Round(AppSettings.GlowIntensity * 100)), tbGlowIntensity.Minimum, tbGlowIntensity.Maximum)
+      rbtnMirror.Checked = (AppSettings.MultiMonitor = AppSettings.MonitorMode.Mirror)
+      rbtnVirtual.Checked = (AppSettings.MultiMonitor = AppSettings.MonitorMode.AllScreens)
       UpdateSliderLabels()
 
       AddHandler _previewTimer.Tick, AddressOf _previewTimer_Tick
@@ -132,6 +134,7 @@ Public Class frmCfg
       AppSettings.SpeedMultiplier = SpeedMultiplier
       AppSettings.RadiusMultiplier = RadiusMultiplier
       AppSettings.GlowIntensity = GlowIntensity
+      AppSettings.MultiMonitor = If(rbtnVirtual.Checked, AppSettings.MonitorMode.AllScreens, AppSettings.MonitorMode.Mirror)
       AppSettings.SaveSettings()
    End Sub
 

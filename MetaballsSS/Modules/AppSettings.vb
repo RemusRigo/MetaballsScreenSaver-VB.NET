@@ -28,7 +28,14 @@ Public Module AppSettings
    Private Const MinGlowIntensity As Double = 0.25
    Private Const MaxGlowIntensity As Double = 3.0
 
+   ''' <summary>How the screensaver uses several monitors.</summary>
+   Public Enum MonitorMode
+      Mirror = 0       ' one window per monitor, all showing the same picture
+      AllScreens = 1   ' one window stretched over the whole virtual screen (all monitors together)
+   End Enum
+
    ' Current values (defaults until LoadSettings is called)
+   Public Property MultiMonitor As MonitorMode = MonitorMode.Mirror
    Public Property PaletteKind As ColorPalette.PaletteKind = ColorPalette.PaletteKind.Blue
    Public Property BlobCount As Integer = DefaultBlobCount
    Public Property SpeedMultiplier As Double = DefaultSpeed
@@ -42,6 +49,7 @@ Public Module AppSettings
       SpeedMultiplier = DefaultSpeed
       RadiusMultiplier = DefaultRadiusScale
       GlowIntensity = DefaultGlowIntensity
+      MultiMonitor = MonitorMode.Mirror
 
       Try
          Using key = Registry.CurrentUser.OpenSubKey(RegistryPath)
@@ -63,6 +71,11 @@ Public Module AppSettings
             SpeedMultiplier = ReadDouble(key, "Speed", DefaultSpeed, MinSpeed, MaxSpeed)
             RadiusMultiplier = ReadDouble(key, "RadiusScale", DefaultRadiusScale, MinRadiusScale, MaxRadiusScale)
             GlowIntensity = ReadDouble(key, "GlowIntensity", DefaultGlowIntensity, MinGlowIntensity, MaxGlowIntensity)
+
+            Dim mode = TryCast(key.GetValue("MultiMonitor"), String)
+            If String.Equals(mode, "AllScreens", StringComparison.OrdinalIgnoreCase) Then
+               MultiMonitor = MonitorMode.AllScreens
+            End If
          End Using
       Catch
          ' Registry unavailable - keep defaults.
@@ -78,6 +91,7 @@ Public Module AppSettings
             key.SetValue("Speed", SpeedMultiplier.ToString(CultureInfo.InvariantCulture))
             key.SetValue("RadiusScale", RadiusMultiplier.ToString(CultureInfo.InvariantCulture))
             key.SetValue("GlowIntensity", GlowIntensity.ToString(CultureInfo.InvariantCulture))
+            key.SetValue("MultiMonitor", MultiMonitor.ToString())
          End Using
       Catch
          ' Registry unavailable - settings just won't persist.
