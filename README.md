@@ -32,6 +32,7 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ![Lang](https://img.shields.io/badge/Language-VB.NET-blue)
 <br>
+![Runtime](https://img.shields.io/badge/Runtime-.NET%204.8-lightblue)
 ![Runtime](https://img.shields.io/badge/Runtime-.NET%208.0-lightblue)
 ![Runtime](https://img.shields.io/badge/Runtime-.NET%2010.0-lightblue)
 <br>
