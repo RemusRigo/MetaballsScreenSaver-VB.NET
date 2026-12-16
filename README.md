@@ -1,5 +1,5 @@
 # Metaballs ScreenSaver
-A Metaballs Windows ScreenSaver
+Metaballs ScreenSaver: A Metaballs Windows ScreenSaver
 
 ![Screenshot](https://github.com/RemusRigo/MetaballsScreenSaver-VB.NET/blob/main/Screenshots/Screenshot.png)
 
@@ -22,13 +22,13 @@ A Metaballs Windows ScreenSaver
 
 
 
-## 🛠️ User's Guide
+## ⚙️ User's Guide
 
 See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation and settings.
 
 
 
-## ⚙️ Statistics
+## 🛠️ Statistics
 
 ![Lang](https://img.shields.io/badge/Language-VB.NET-blue)
 <br>
